@@ -1,15 +1,29 @@
 # Set up a coachctl coaching workspace
 
-You are Claude Code on the user's own machine, and the user asked you to set up coaching with
-`coachctl`. This guide is printed by `coachctl setup`, so it matches the installed version. Work
-through it with the user step by step and adapt it to what you find: it describes the target, not a
-script to paste.
+You are a coding agent with a shell on the user's own machine (Claude Code, Codex, Gemini CLI,
+Cursor or another), and the user asked you to set up coaching with `coachctl`. This guide is printed
+by `coachctl setup`, so it matches the installed version. Work through it with the user step by step
+and adapt it to what you find: it describes the target, not a script to paste. Where a step names a
+Claude Code feature, use your own equivalent or tell the user plainly that you have none.
 
 **What the user ends up with.** A git repo (the _workspace_) holding their coaching record as plain
-files in `coaching/`, the `coachctl` skill installed for Claude Code, and their own API keys in
+files in `coaching/`, the `coachctl` skill installed for their agent, and their own API keys in
 `~/.config/coachctl/env`. Sessions coach from the record, read Intervals.icu and Hevy, and write
-back through `coachctl`. Optionally, on a machine that stays on: Remote Control, so the Claude app
-on their phone opens sessions in the workspace, and scheduled routines that run headless from cron.
+back through `coachctl`. Optionally, on a machine that stays on: scheduled routines that run
+headless from cron, and with Claude Code, Remote Control, so the Claude app on their phone opens
+sessions in the workspace.
+
+**Which agent.** Everything works with any agent that can run shell commands and read files. The
+workspace's `AGENTS.md` is the operating manual every agent reads; Claude Code gets `CLAUDE.md`
+(which imports it) and `.claude/settings.json` on top. What differs per agent:
+
+| | Claude Code | Other agents (Codex, Gemini CLI, Cursor, …) |
+| --- | --- | --- |
+| Instructions | `CLAUDE.md` → `AGENTS.md` | `AGENTS.md` (Gemini CLI: set it as its context file, or add a `GEMINI.md` that points to it) |
+| Skill | `coachctl skill install` finds `~/.claude/skills` | finds `~/.agents/skills`, `~/.gemini/skills`, `~/.cursor/skills`; `--agent`/`--dir` for others |
+| Guard on CLI-owned files | denied in `.claude/settings.json` | the rule in `AGENTS.md`; nothing enforces it |
+| Phone access | Remote Control (step 5) | the agent's own remote or cloud option, if any |
+| Routines | `claude -p`, tool grants per routine | `ROUTINE_AGENT=command` with the agent's headless command |
 
 **Rules for this setup.**
 
@@ -19,9 +33,9 @@ on their phone opens sessions in the workspace, and scheduled routines that run 
 - Never ask the user to paste a key into the chat, and never print, commit or echo one. The user
   types keys into `~/.config/coachctl/env` themselves; you only check that they are set
   (`coachctl doctor` never prints values).
-- Claude Code protects `.claude/` directories and `~/.claude/settings.json`: writing there asks for
-  approval even when other edits are allowed, and an unattended run is refused. Do not work around
-  a refusal; hand the user the content or command and list it in the hand-over.
+- Agents protect their own configuration: Claude Code, for example, asks before writing to `.claude/`
+  directories and `~/.claude/settings.json`, and an unattended run is refused. Do not work around a
+  refusal; hand the user the content or command and list it in the hand-over.
 
 ## 1. Check the preconditions
 
@@ -40,7 +54,8 @@ Report the result to the user in one short list before you go on.
      message, then `https://api.telegram.org/bot<token>/getUpdates` shows `chat.id`; they open
      that URL themselves).
 4. **Machine.** The OS, and whether it stays on (a server, a home box) or sleeps (a laptop).
-   Remote Control and routines need Claude Code logged in with a claude.ai account.
+   Routines need the agent to run unattended with a stored login or API key; Remote Control needs
+   Claude Code logged in with a claude.ai account.
 
 ## 2. Agree on the shape
 
@@ -51,7 +66,7 @@ Ask these together, offer the defaults, and continue with them if the user has n
    in git. The user creates an empty **private** repo; on a headless machine a deploy key with
    write access to that one repo is safer than a personal token.
 3. Coaching timezone. Default the system's; the IANA name (`Europe/Berlin`) goes into the env file.
-4. Remote Control and routines? Only on a machine that stays on.
+4. Routines, and with Claude Code, Remote Control? Only on a machine that stays on.
 5. A dedicated user account? On a machine others use or that holds other services' data, run the
    workspace as an unprivileged user (no sudo, no docker group). Every later step then runs as that
    user, in a terminal of theirs; you guide, they type.
@@ -59,8 +74,11 @@ Ask these together, offer the defaults, and continue with them if the user has n
 ## 3. Create the workspace and the record
 
 1. `coachctl init <workspace>`. It writes the record skeleton (`coaching/`), the workspace
-   `CLAUDE.md`, `.claude/settings.json` (command permissions and the guard on CLI-owned files),
-   the capture skill, the routine runner and a recipe catalog. Existing files are kept.
+   `AGENTS.md` and `CLAUDE.md`, `.claude/settings.json` (Claude Code's command permissions and the
+   guard on CLI-owned files), the capture skill in `.agents/skills/` (mirrored to `.claude/skills/`),
+   the routine runner and a recipe catalog. Existing files are kept. A user who never runs Claude
+   Code may delete `CLAUDE.md` and `.claude/`; for Gemini CLI, point its context file at
+   `AGENTS.md`.
 2. Create `~/.config/coachctl/env` with mode 0600 and these lines; the user fills in the values in
    their editor, you never see them:
 
@@ -75,8 +93,11 @@ Ask these together, offer the defaults, and continue with them if the user has n
    ```
 
    Leave out the integrations the user does not want.
-3. `coachctl skill install` puts the coachctl skill into `~/.claude/skills/coachctl/`. Rerun it
-   after every coachctl upgrade.
+3. `coachctl skill install` puts the coachctl skill into the skill directory of every agent it
+   finds in the home directory (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/skills`,
+   `~/.cursor/skills`); `--agent` picks them explicitly, `--dir` installs anywhere else. An agent
+   without skill support reads the installed `SKILL.md` as a file; mention it in `AGENTS.md`. Rerun
+   it after every coachctl upgrade.
 4. Coming from coaching-mcp? Take a snapshot there (`coaching-mcp-snapshot <dir> --db <skill.db>`,
    or the export on the account page), then `coachctl import <dir>`. It moves the documents, the
    journal, open items and metrics with their ids. Review `coaching/metrics/series.toml` after.
@@ -87,7 +108,7 @@ Ask these together, offer the defaults, and continue with them if the user has n
 6. `git init -b main`, commit everything, and with a remote, add it and push. A fresh account has no
    git identity; if `git config --global user.email` is empty, ask the user for a name and email (a
    noreply address is fine) and set both. Without a remote, delete the push rules from the
-   workspace `CLAUDE.md` so sessions do not try to push.
+   workspace `AGENTS.md` so sessions do not try to push.
 
 ## 4. Verify the record and the keys
 
@@ -97,9 +118,10 @@ Ask these together, offer the defaults, and continue with them if the user has n
 3. Without an import, run the onboarding: `coaching/main.md` starts with an onboarding section that
    tells the session what to ask. Offer it to the user now or in their first session.
 
-## 5. Remote Control (machine that stays on)
+## 5. Remote Control (Claude Code, machine that stays on)
 
-Skip unless the user chose it.
+Skip unless the user chose it. This is Claude Code's phone access; with another agent, use its own
+remote or cloud option if it has one, or skip this step.
 
 1. **One-time interactive login and consent**, by the user in a terminal on the machine, as the
    workspace user: `cd <workspace> && claude`, then `/login` if needed, accept the trust dialog,
@@ -124,22 +146,28 @@ The host files are embedded in coachctl. Print one with
 
 Skip unless the user chose them. Read the workspace's `scripts/README.md` first.
 
-1. Write each routine as a prompt file `scripts/routines/<name>.md` with its tool grants in
-   `scripts/routines/<name>.tools`, together with the user: goal, cadence, when to stay silent.
-   Routines call `coachctl` through `Bash`; a headless run silently denies every tool not granted.
-2. macOS lacks `flock` and `timeout`; offer `brew install flock coreutils`.
-3. Run one routine by hand (`scripts/run_routine.sh <name>`) and read the tail of
+1. Pick the agent in `scripts/routines/config.env`: `ROUTINE_AGENT=claude` (default), or
+   `ROUTINE_AGENT=command` with `ROUTINE_COMMAND` set to your agent's headless command. Check its
+   current headless and sandbox flags in its documentation (the examples there may be dated): it
+   must run without prompts, reach the network for `coachctl`, and print its output.
+2. Write each routine as a prompt file `scripts/routines/<name>.md`, together with the user: goal,
+   cadence, when to stay silent. With Claude Code, grant its tools in
+   `scripts/routines/<name>.tools`: routines call `coachctl` through `Bash`, and a headless run
+   silently denies every tool not granted.
+3. macOS lacks `flock` and `timeout`; offer `brew install flock coreutils`.
+4. Run one routine by hand (`scripts/run_routine.sh <name>`) and read the tail of
    `data/routines.log`: it must end on a `DELIVERED`, `SILENT` or `FAILED` line. It is a real run
    that may write the journal or message the user; pick it with the user.
-4. Install the crontab from `crontab.example` with the user's routines and paths. cron uses the
+5. Install the crontab from `crontab.example` with the user's routines and paths. cron uses the
    system timezone, and Debian's cron ignores `CRON_TZ`. cron's `PATH` is minimal: the runner reads
-   `COACHCTL_BIN` and `CLAUDE_BIN` from `scripts/routines/config.env`. With a git remote, also
+   `COACHCTL_BIN` and `CLAUDE_BIN` (or the agent's path inside `ROUTINE_COMMAND`) from
+   `scripts/routines/config.env`. With a git remote, also
    install `autosave.sh` (outside the repo) and its cron line. Show the crontab and ask first.
 
 ## 7. Hand over
 
-Tell the user briefly: where the workspace is, how to start a session (`cd <workspace> && claude`,
-or the device in the Claude app), what runs on a schedule, which manual steps are open, and that
+Tell the user briefly: where the workspace is, how to start a session (`cd <workspace>` and start
+their agent there, e.g. `claude` or `codex`; or the device in the Claude app), what runs on a schedule, which manual steps are open, and that
 `coachctl doctor` is the first check when something breaks. If a step of this guide was wrong for
 this machine, offer to report it at <https://github.com/OliverKrr/coachctl/issues>, generically,
 without personal data, hostnames or keys.

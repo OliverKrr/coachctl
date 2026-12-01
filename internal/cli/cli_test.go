@@ -712,10 +712,18 @@ func TestInitSkillAndImportStarter(t *testing.T) {
 	if !strings.Contains(out, "COACH_HOME="+filepath.Join(ws, "coaching")) {
 		t.Errorf("init:\n%s", out)
 	}
-	for _, f := range []string{"CLAUDE.md", ".gitignore", ".claude/settings.json", "coaching/main.md", "coaching/metrics/series.toml", "scripts/run_routine.sh", "scripts/recipes/README.md"} {
+	for _, f := range []string{"AGENTS.md", "CLAUDE.md", ".gitignore", ".claude/settings.json", ".agents/skills/capture/SKILL.md", ".claude/skills/capture/SKILL.md", "coaching/main.md", "coaching/metrics/series.toml", "scripts/run_routine.sh", "scripts/recipes/README.md"} {
 		if _, err := os.Stat(filepath.Join(ws, f)); err != nil {
 			t.Errorf("init did not write %s", f)
 		}
+	}
+	shared, _ := os.ReadFile(filepath.Join(ws, ".agents/skills/capture/SKILL.md"))
+	mirrored, _ := os.ReadFile(filepath.Join(ws, ".claude/skills/capture/SKILL.md"))
+	if len(shared) == 0 || string(shared) != string(mirrored) {
+		t.Error("init must mirror .agents/skills into .claude/skills unchanged")
+	}
+	if claude, _ := os.ReadFile(filepath.Join(ws, "CLAUDE.md")); !strings.Contains(string(claude), "@AGENTS.md") {
+		t.Error("the workspace CLAUDE.md must import AGENTS.md")
 	}
 	if info, _ := os.Stat(filepath.Join(ws, "scripts/run_routine.sh")); info == nil || info.Mode()&0o111 == 0 {
 		t.Error("run_routine.sh must be executable")
@@ -745,5 +753,62 @@ func TestInitSkillAndImportStarter(t *testing.T) {
 	}
 	if out := e.ok("", "setup"); !strings.Contains(out, "coachctl init") {
 		t.Errorf("setup guide:\n%s", out)
+	}
+}
+
+func TestSkillInstallPerAgent(t *testing.T) {
+	e := newEnv(t)
+	home := os.Getenv("HOME")
+	skillAt := func(rel string) string { return filepath.Join(home, rel, "coachctl") }
+	installed := func(rel string) bool {
+		_, err := os.Stat(filepath.Join(skillAt(rel), "SKILL.md"))
+		return err == nil
+	}
+
+	// Nothing detected: the shared location most agents read.
+	e.ok("", "skill", "install")
+	if !installed(".agents/skills") || installed(".claude/skills") {
+		t.Fatal("with no agent detected the skill belongs in ~/.agents/skills only")
+	}
+	if err := os.RemoveAll(filepath.Join(home, ".agents")); err != nil {
+		t.Fatal(err)
+	}
+
+	// Detected agents: Claude Code and Codex (which reads ~/.agents/skills).
+	for _, d := range []string{".claude", ".codex"} {
+		if err := os.MkdirAll(filepath.Join(home, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out := e.ok("", "skill", "install")
+	if !installed(".claude/skills") || !installed(".agents/skills") || installed(".gemini/skills") {
+		t.Fatalf("detected agents not installed:\n%s", out)
+	}
+	if out := e.ok("", "doctor"); !strings.Contains(out, skillAt(".agents/skills")) || !strings.Contains(out, skillAt(".claude/skills")) || !strings.Contains(out, "matches the binary") {
+		t.Errorf("doctor must check every installed copy:\n%s", out)
+	}
+
+	// A stale copy anywhere is reported.
+	if err := os.WriteFile(filepath.Join(skillAt(".claude/skills"), SkillVersionFile), []byte("0.0.1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out := e.ok("", "doctor"); !strings.Contains(out, "older than the binary") || !strings.Contains(out, "(0.0.1)") {
+		t.Errorf("doctor must flag the stale copy:\n%s", out)
+	}
+
+	// Explicit agents, JSON output.
+	out = e.ok("", "skill", "install", "--agent", "gemini,cursor", "--json")
+	if !installed(".gemini/skills") || !installed(".cursor/skills") || !strings.Contains(out, `"installed"`) {
+		t.Errorf("--agent gemini,cursor:\n%s", out)
+	}
+	e.ok("", "skill", "install", "--agent", "all")
+
+	for _, bad := range [][]string{
+		{"skill", "install", "--agent", "notepad"},
+		{"skill", "install", "--agent", "claude", "--dir", filepath.Join(home, "x")},
+	} {
+		if _, errOut, code := e.run("", bad...); code != ExitUsage {
+			t.Errorf("coachctl %s: exit %d, want %d\n%s", strings.Join(bad, " "), code, ExitUsage, errOut)
+		}
 	}
 }

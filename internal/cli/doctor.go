@@ -65,7 +65,7 @@ Exit code 1 when any check fails.`,
 		},
 	}
 	cmd.Flags().BoolVar(&online, "online", false, "also call each configured service")
-	cmd.Flags().StringVar(&skillDir, "skill-dir", "", "where the skill is installed (default ~/.claude/skills/coachctl)")
+	cmd.Flags().StringVar(&skillDir, "skill-dir", "", "check the skill in this directory (default: every known agent skill directory)")
 	return cmd
 }
 
@@ -203,12 +203,13 @@ func recordChecks(s *store.Store) []check {
 	return out
 }
 
-// workspaceChecks looks for the template's permission guard next to the
-// record: without it an agent may edit the CLI-owned files directly.
+// workspaceChecks looks for the template's Claude Code permission guard next
+// to the record: without it a session may edit the CLI-owned files directly.
+// Other agents have no such file; AGENTS.md states the rule for them.
 func workspaceChecks(workspace string) []check {
 	data, err := os.ReadFile(filepath.Join(workspace, ".claude", "settings.json"))
 	if errors.Is(err, os.ErrNotExist) {
-		return []check{{Name: "workspace", Status: checkWarn, Detail: fmt.Sprintf("%s/.claude/settings.json is missing: nothing stops a session editing the CLI-owned files (see `coachctl init`)", workspace)}}
+		return []check{{Name: "workspace", Status: checkWarn, Detail: fmt.Sprintf("%s/.claude/settings.json is missing: nothing stops a Claude Code session editing the CLI-owned files (see `coachctl init`); other agents rely on the rule in AGENTS.md", workspace)}}
 	}
 	if err != nil {
 		return []check{{Name: "workspace", Status: checkWarn, Detail: err.Error()}}
@@ -251,22 +252,32 @@ func (a *App) onlineChecks(configured map[string]bool) []check {
 }
 
 func (a *App) skillCheck(dir string) check {
+	dirs := []string{dir}
 	if dir == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {
 			return check{"skill", checkWarn, err.Error()}
 		}
-		dir = filepath.Join(home, ".claude", "skills", "coachctl")
+		dirs = installedSkillDirs(home)
+		if len(dirs) == 0 {
+			return check{"skill", checkWarn, "not installed for any agent: run `coachctl skill install` (or --skill-dir for a custom location)"}
+		}
 	}
-	data, err := os.ReadFile(filepath.Join(dir, SkillVersionFile))
-	if errors.Is(err, os.ErrNotExist) {
-		return check{"skill", checkWarn, fmt.Sprintf("not installed in %s: run `coachctl skill install`", dir)}
+	var stale []string
+	for _, d := range dirs {
+		data, err := os.ReadFile(filepath.Join(d, SkillVersionFile))
+		if errors.Is(err, os.ErrNotExist) {
+			return check{"skill", checkWarn, fmt.Sprintf("not installed in %s: run `coachctl skill install`", d)}
+		}
+		if err != nil {
+			return check{"skill", checkWarn, err.Error()}
+		}
+		if v := strings.TrimSpace(string(data)); v != a.Version {
+			stale = append(stale, fmt.Sprintf("%s (%s)", d, v))
+		}
 	}
-	if err != nil {
-		return check{"skill", checkWarn, err.Error()}
+	if len(stale) > 0 {
+		return check{"skill", checkWarn, fmt.Sprintf("older than the binary (%s) in %s: run `coachctl skill install`", a.Version, strings.Join(stale, ", "))}
 	}
-	if v := strings.TrimSpace(string(data)); v != a.Version {
-		return check{"skill", checkWarn, fmt.Sprintf("installed skill is %s, binary is %s: run `coachctl skill install`", v, a.Version)}
-	}
-	return check{"skill", checkOK, fmt.Sprintf("%s matches the binary", dir)}
+	return check{"skill", checkOK, fmt.Sprintf("%s matches the binary", strings.Join(dirs, ", "))}
 }

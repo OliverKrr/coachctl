@@ -5,17 +5,38 @@ changing it.
 
 ## Single-user coaching needs no server
 
-An athlete coaching in Claude Code has a shell, a git repo and their own API keys. An OAuth server,
+An athlete coaching with a coding agent has a shell, a git repo and their own API keys. An OAuth server,
 per-user databases and a connector are plumbing they would pay for without using. A CLI plus a skill
 is the current practice for agents with a shell: it composes with pipes, `jq` and scripts, its
 permissions are scoped per subcommand, and it is extended without a protocol layer. MCP stays the
-right shape for shell-less clients (claude.ai web and mobile) and for multi-user setups; that is
+right shape for shell-less clients (chat apps on the web and mobile) and for multi-user setups; that is
 [coaching-mcp](https://github.com/OliverKrr/coaching-mcp). The two share no code; coachctl ports
 the domain ideas (journal with corrections and archiving, open items with dedup keys, state and
 event metrics) and `coachctl import` moves a record across.
 
 Token cost is not the argument: Claude Code defers MCP tool schemas, so a CLI saves little context.
 The gains are flexibility, plain files, and a much smaller codebase.
+
+## Any agent with a shell
+
+The CLI contract (text by default, `--json`, exit codes, no prompts) is what an agent needs, and any
+agent that runs shell commands meets it. Agent-specific files are a thin layer on top. The workspace
+keeps its operating manual in `AGENTS.md`, the cross-agent convention, and `CLAUDE.md` imports it
+with `@AGENTS.md`. An import rather than a symlink or Claude Code's native fallback, because the
+import works in every Claude Code version and leaves room for Claude-only additions. The capture
+skill lives once in `.agents/skills/`. `coachctl init` mirrors it to `.claude/skills/`, because
+Claude Code reads only its own directory; a mirror at init beats two copies in the template, which
+would drift. `coachctl skill install` targets the skill directories of the agents it detects instead
+of one fixed path; `--agent` and `--dir` cover the rest.
+
+Two things stay Claude-specific because the other agents have no equivalent the template could
+ship. The first is the path-level guard on the CLI-owned files: for other agents `AGENTS.md` states
+the rule. Nothing prevents a stray direct edit there, but `internal/store` refuses a malformed line
+with its file and line number on the next read (`coachctl doctor` reports it), so the damage
+surfaces at once instead of spreading. The second is Remote Control. The routine runner keeps `claude -p` as its built-in path,
+because tool grants per routine exist only there. Every other agent runs through
+`ROUTINE_COMMAND`, a user-supplied command line, since headless flags differ per agent and change
+between releases. The verdict-line protocol is the same for both.
 
 ## Three layers
 
@@ -84,7 +105,8 @@ retyped.
 
 ## Permissions
 
-Shipped in the workspace template's `.claude/settings.json`:
+Shipped in the workspace template's `.claude/settings.json` (Claude Code; other agents get the rule
+in `AGENTS.md`):
 
 - **allow** the record commands (`session`, `journal`, `item`, `metric`), the Intervals.icu and Hevy
   reads, `icu get`, `doctor`;
@@ -92,7 +114,8 @@ Shipped in the workspace template's `.claude/settings.json`:
   interactive or Remote Control session and is denied in a headless run;
 - **deny** `Edit`/`Write` on the CLI-owned files.
 
-A routine that must push headlessly gets an explicit grant in its `.tools` file.
+A routine that must push headlessly gets an explicit grant in its `.tools` file (Claude Code;
+another agent's routine runs with whatever its `ROUTINE_COMMAND` sandbox flags allow).
 
 ## Intervals.icu: direct REST plus our own guide
 
@@ -119,8 +142,9 @@ the user's own workspace, not the package.
 ## Delivery of the skill and template
 
 `skill/` and `workspace-template/` are embedded with `go:embed`. `coachctl skill install` writes the
-skill into `~/.claude/skills/coachctl/` with a version marker, `coachctl doctor` warns when it does
-not match the binary, `coachctl setup` prints the agent-facing guide, `coachctl init` writes the
+skill into each detected agent's skill directory (`~/.claude/skills/coachctl/`,
+`~/.agents/skills/coachctl/`, …) with a version marker, `coachctl doctor` warns when any installed
+copy does not match the binary, `coachctl setup` prints the agent-facing guide, `coachctl init` writes the
 workspace. The guide and skill therefore always match the installed commands, without a checkout to
 symlink from.
 

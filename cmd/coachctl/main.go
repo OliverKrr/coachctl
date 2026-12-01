@@ -1,4 +1,4 @@
-// Command coachctl is a single-user coaching CLI for Claude Code.
+// Command coachctl is a single-user coaching CLI for coding agents with a shell.
 package main
 
 import (

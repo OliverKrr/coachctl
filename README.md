@@ -1,9 +1,10 @@
 # coachctl
 
-A single-user coaching CLI for [Claude Code](https://code.claude.com). Your coaching record lives as
+A single-user coaching CLI for coding agents with a shell: [Claude Code](https://code.claude.com),
+Codex, Gemini CLI, Cursor or any other. Your coaching record lives as
 plain files in a git workspace; `coachctl` validates every write to it and talks to
 [Intervals.icu](https://intervals.icu), [Hevy](https://www.hevyapp.com) and Telegram with your own
-keys. A skill that ships inside the binary teaches Claude Code how to coach with it.
+keys. A skill that ships inside the binary teaches the agent how to coach with it.
 
 ```
 $ coachctl session start
@@ -24,9 +25,10 @@ optional.
 
 ## Why a CLI
 
-An athlete coaching in Claude Code has a shell, a git repo and their own API keys. A CLI composes
+An athlete coaching with a coding agent has a shell, a git repo and their own API keys. A CLI composes
 with pipes, `jq` and scripts; its permissions can be scoped per subcommand; plain files diff in git,
-which is the record's history and backup. For coaching in claude.ai chat, for several users, or
+which is the record's history and backup. For coaching in a chat app (claude.ai, ChatGPT,
+Gemini, …), for several users, or
 without a machine of your own, use the multi-user MCP server
 [coaching-mcp](https://github.com/OliverKrr/coaching-mcp) instead; `coachctl import` moves a record
 from there.
@@ -47,10 +49,26 @@ Builds exist for `linux` and `darwin`, `amd64` and `arm64`. With Go 1.25+:
 
 ## Set up
 
-Ask Claude Code: **"run `coachctl setup` and follow it"**. The guide it prints walks through
+Ask your coding agent: **"run `coachctl setup` and follow it"**. The guide it prints walks through
 creating the workspace (`coachctl init`), the keys file, the skill (`coachctl skill install`),
-verification (`coachctl doctor --online`) and, on a machine that stays on, Remote Control and
-scheduled routines.
+verification (`coachctl doctor --online`) and, on a machine that stays on, scheduled routines and
+(with Claude Code) Remote Control.
+
+### Agents
+
+coachctl only needs an agent that runs shell commands and reads files. The workspace template ships
+`AGENTS.md` as the operating manual every agent reads, plus Claude Code's own layer: `CLAUDE.md`
+(which imports `AGENTS.md`) and `.claude/settings.json`.
+
+- **Skill.** `coachctl skill install` writes the skill for every agent it finds in your home
+  directory: `~/.claude/skills` (Claude Code), `~/.agents/skills` (the shared location read by
+  Codex, GitHub Copilot, OpenCode and others), `~/.gemini/skills` (Gemini CLI) and
+  `~/.cursor/skills` (Cursor). `--agent claude,agents` picks them, `--dir` writes anywhere else.
+- **Guard on the CLI-owned files.** Claude Code enforces it through `.claude/settings.json`; for
+  other agents the rule in `AGENTS.md` is the guard.
+- **Routines.** `scripts/run_routine.sh` runs `claude -p` by default; set `ROUTINE_AGENT=command`
+  and `ROUTINE_COMMAND` in `scripts/routines/config.env` for another agent's headless mode.
+- **Gemini CLI** reads `GEMINI.md` by default: point its context file setting at `AGENTS.md`.
 
 Keys live in `~/.config/coachctl/env` (mode 0600), outside the workspace:
 
@@ -80,8 +98,9 @@ coaching/
   metrics/<series>.jsonl  measurements                                  (coachctl metric record)
 ```
 
-The workspace template's `.claude/settings.json` denies direct edits to the CLI-owned files,
-allows the record and read commands, and asks before external writes.
+The workspace template's `.claude/settings.json` denies Claude Code direct edits to the CLI-owned
+files, allows the record and read commands, and asks before external writes. `AGENTS.md` states the
+same rule for every other agent.
 
 ## Commands
 

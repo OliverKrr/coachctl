@@ -1,7 +1,9 @@
 # Coaching workspace
 
-A Claude Code coaching workspace built on `coachctl`. The coaching record lives in `coaching/` as
-plain files; `CLAUDE.md` is the operating manual for the sessions that work here, and the
+A coaching workspace built on `coachctl`, for any coding agent with a shell (Claude Code, Codex,
+Gemini CLI, Cursor, …). The coaching record lives in `coaching/` as plain files; `AGENTS.md` is the
+operating manual for the sessions that work here (`CLAUDE.md` imports it and adds Claude Code's
+specifics), and the
 `coachctl` skill (`coachctl skill install`) explains the record and the commands.
 
 ```sh

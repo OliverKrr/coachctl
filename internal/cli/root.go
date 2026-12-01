@@ -117,7 +117,7 @@ func isCobraUsage(err error) bool {
 func (a *App) rootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "coachctl",
-		Short: "Single-user coaching CLI for Claude Code",
+		Short: "Single-user coaching CLI for coding agents (Claude Code, Codex, Gemini CLI, Cursor, ...)",
 		Long: `coachctl keeps a coaching record as plain files in a git workspace and talks
 to Intervals.icu, Hevy and Telegram with your own keys.
 

@@ -10,13 +10,20 @@ a recipe. Recipes only read; external writes stay direct `coachctl` calls.
 
 ## Routines
 
-`run_routine.sh <name> [extra context]` runs one routine as a headless `claude -p` turn from `$HOME`,
-with this repo added through `--add-dir`. The prompt is `routines/<name>.md`. Each run appends to
-`data/routines.log`.
+`run_routine.sh <name> [extra context]` runs one routine as a headless agent turn from `$HOME`. The
+prompt is `routines/<name>.md`. Each run appends to `data/routines.log`.
 
-- **Tool grants.** A headless run silently denies every tool not granted. `routines/<name>.tools`
-  lists them, space separated (`Bash Read Write Edit Grep Glob`, `WebSearch`, an MCP server).
-  `coachctl` runs through `Bash`; without a `.tools` file the runner grants `Bash` only.
+- **Agent.** `routines/config.env` picks it. `ROUTINE_AGENT=claude` (the default) runs `claude -p`
+  with this repo added through `--add-dir`. `ROUTINE_AGENT=command` runs `ROUTINE_COMMAND` with
+  `bash -c` for any other agent CLI (Codex, Gemini CLI, …): it gets the prompt in
+  `$ROUTINE_PROMPT_FILE` and the workspace in `$ROUTINE_REPO`, and must print the agent's output.
+  config.env shows examples; headless flags change between releases, so check them first.
+
+- **Tool grants (Claude Code).** A headless `claude -p` silently denies every tool not granted.
+  `routines/<name>.tools` lists them, space separated (`Bash Read Write Edit Grep Glob`,
+  `WebSearch`, an MCP server). `coachctl` runs through `Bash`; without a `.tools` file the runner
+  grants `Bash` only. With `ROUTINE_AGENT=command` the file is ignored: the agent's own sandbox and
+  approval flags in `ROUTINE_COMMAND` decide, and coachctl needs network access.
 - **External writes.** A routine that pushes workouts or creates routines does it with a direct
   `coachctl` call, never inside a recipe script, so the grant stays visible.
 - **Verdict.** The run must end on a `DELIVERED`, `SILENT` or `FAILED` line. Anything else is a
@@ -28,8 +35,9 @@ with this repo added through `--add-dir`. The prompt is `routines/<name>.md`. Ea
   as `<name>=<url>`. A dead machine stops every routine silently; this is how you notice.
 - **Scheduling.** One crontab line per routine, e.g.
   `45 7 * * * /path/to/workspace/scripts/run_routine.sh readiness`. cron uses the system timezone.
-- **Login.** All runs share the interactive claude.ai login, so the runner spaces starts at least
-  20 s apart (needs `flock`). When the login dies, every run fails within seconds with an auth
-  error in the log; the fix is an interactive `claude` then `/login`.
+- **Login.** Claude Code runs share the interactive claude.ai login, so the runner spaces their
+  starts at least 20 s apart (needs `flock`). When the login dies, every run fails within seconds
+  with an auth error in the log; the fix is an interactive `claude` then `/login`. Other agents
+  need their own unattended login (an API key or a stored session); test one run by hand.
 
 Test a routine by running it by hand and reading the last lines of `data/routines.log`.

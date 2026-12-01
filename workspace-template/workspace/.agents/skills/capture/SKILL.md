@@ -1,6 +1,6 @@
 ---
 name: capture
-description: Routes a durable finding from this session into the coaching record in coaching/ - a number to a metric, what happened to the journal, a commitment to an open item, a method or rule into a reference file - and a repo-technical gotcha into this repo's CLAUDE.md. Use when a session produced something worth keeping, at session close, or before compaction.
+description: Routes a durable finding from this session into the coaching record in coaching/ - a number to a metric, what happened to the journal, a commitment to an open item, a method or rule into a reference file - and a repo-technical gotcha into the Gotchas of this repo's AGENTS.md (or the agent's own file, such as CLAUDE.md, when it concerns one agent). Use when a session produced something worth keeping, at session close, or before compaction.
 ---
 
 # Capture — one record
@@ -17,7 +17,7 @@ one destination:
 | A commitment or something to watch                               | `coachctl item add --kind commitment\|flag` (`--date` when dated)                                           |
 | A durable method, pattern or rule about coaching this athlete    | Edit the passage in `coaching/references/<name>.md` or `coaching/main.md`. Its tier says when to ask first  |
 | Reusable analysis code or a multi-step query                     | Commit it under `scripts/` or `scripts/recipes/` and add its catalog row                                    |
-| A repo-technical gotcha (toolchain, library quirk, API surprise) | The **Gotchas** section of this repo's `CLAUDE.md`: one bullet naming the mechanism                         |
+| A repo-technical gotcha (toolchain, library quirk, API surprise) | The **Gotchas** section of `AGENTS.md`, or of the agent's own file (`CLAUDE.md`) when only one agent is affected: one bullet naming the mechanism |
 
 ## Procedure
 

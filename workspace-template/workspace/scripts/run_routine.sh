@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Run one coaching routine as a headless Claude Code turn. Started by cron; see scripts/README.md.
+# Run one coaching routine as a headless agent turn: `claude -p` by default, or any agent CLI through
+# ROUTINE_AGENT=command (scripts/routines/config.env). Started by cron; see scripts/README.md.
 #
 #   run_routine.sh <routine-name> [extra context]
 #
-# The prompt is scripts/routines/<name>.md; scripts/routines/<name>.tools grants its tools.
+# The prompt is scripts/routines/<name>.md; scripts/routines/<name>.tools grants its tools (Claude
+# Code only; other agents run with whatever their own sandbox flags allow).
 #
 # The run's last line is its verdict, and the only thing this script trusts:
 #   DELIVERED — ...   the result reached the athlete (a coachctl notify push or a journal entry)
@@ -24,6 +26,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=/dev/null
 [ -r "$REPO/scripts/routines/config.env" ] && . "$REPO/scripts/routines/config.env"
 
+ROUTINE_AGENT="${ROUTINE_AGENT:-claude}"
+ROUTINE_COMMAND="${ROUTINE_COMMAND:-}"
 CLAUDE_BIN="${CLAUDE_BIN:-claude}"
 COACHCTL_BIN="${COACHCTL_BIN:-coachctl}"
 ROUTINE_TIMEOUT="${ROUTINE_TIMEOUT:-2700}"
@@ -97,14 +101,33 @@ FAILED — <what went wrong>"
 
 Context passed by the trigger: ${EXTRA}"
 
-# Word splitting is the point: the file holds a space-separated tool list.
-tools="Bash"
-[ -r "$TOOLS_FILE" ] && tools="$(cat "$TOOLS_FILE")"
-
-args=(-p "$prompt" --add-dir "$REPO")
-[ -n "$ROUTINE_MODEL" ] && args+=(--model "$ROUTINE_MODEL")
-# shellcheck disable=SC2206
-args+=(--allowedTools $tools)
+agent=()
+case "$ROUTINE_AGENT" in
+  claude)
+    # Word splitting is the point: the file holds a space-separated tool list.
+    tools="Bash"
+    [ -r "$TOOLS_FILE" ] && tools="$(cat "$TOOLS_FILE")"
+    args=(-p "$prompt" --add-dir "$REPO")
+    [ -n "$ROUTINE_MODEL" ] && args+=(--model "$ROUTINE_MODEL")
+    # shellcheck disable=SC2206
+    args+=(--allowedTools $tools)
+    agent=("$CLAUDE_BIN" "${args[@]}")
+    ;;
+  command)
+    [ -n "$ROUTINE_COMMAND" ] ||
+      finish /fail 1 "ROUTINE_AGENT=command needs ROUTINE_COMMAND in scripts/routines/config.env"
+    # The prompt travels in a file: agent CLIs differ in how they take it (argument, stdin, file).
+    prompt_file=$(mktemp "${TMPDIR:-/tmp}/routine.${NAME}.XXXXXX") ||
+      finish /fail 1 "could not create a temporary prompt file"
+    trap 'rm -f "$prompt_file"' EXIT
+    printf '%s\n' "$prompt" >"$prompt_file"
+    export ROUTINE_PROMPT_FILE="$prompt_file" ROUTINE_REPO="$REPO" ROUTINE_NAME="$NAME" ROUTINE_MODEL
+    agent=(bash -c "$ROUTINE_COMMAND")
+    ;;
+  *)
+    finish /fail 1 "unknown ROUTINE_AGENT '${ROUTINE_AGENT}' (claude or command)"
+    ;;
+esac
 
 runner=()
 if command -v timeout >/dev/null; then
@@ -113,21 +136,21 @@ elif command -v gtimeout >/dev/null; then # macOS: brew install coreutils
   runner=(gtimeout "$ROUTINE_TIMEOUT")
 fi
 
-# Run outside the checkout, so the turn does not load CLAUDE.md, which is written for interactive
-# sessions; --add-dir still gives it the repo.
+# Run outside the checkout, so the turn does not load AGENTS.md/CLAUDE.md, which are written for
+# interactive sessions; --add-dir (claude) or ROUTINE_REPO (command) still gives it the repo.
 cd "$HOME" || cd / || exit 1
 
 log "start"
 hc_ping /start
-claude_start_gate
+[ "$ROUTINE_AGENT" = claude ] && claude_start_gate
 started=$(date +%s)
-out=$(${runner[@]+"${runner[@]}"} "$CLAUDE_BIN" "${args[@]}" 2>&1)
+out=$(${runner[@]+"${runner[@]}"} "${agent[@]}" 2>&1)
 rc=$?
 printf '%s\n' "$out" >>"$LOG"
 log "finished after ~$(($(date +%s) - started))s (exit ${rc})"
 
 [ "$rc" -eq 124 ] && finish /fail 1 "timed out after ${ROUTINE_TIMEOUT}s"
-if [ "$rc" -ne 0 ]; then
+if [ "$rc" -ne 0 ] && [ "$ROUTINE_AGENT" = claude ]; then
   case "$out" in
     *"Failed to authenticate"* | *"logged in"*) finish /fail 1 "claude is not logged in: run claude, then /login" ;;
     *"You've hit your"*) finish /fail 1 "usage limit reached" ;;
