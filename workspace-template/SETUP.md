@@ -15,15 +15,24 @@ sessions in the workspace.
 
 **Which agent.** Everything works with any agent that can run shell commands and read files. The
 workspace's `AGENTS.md` is the operating manual every agent reads; Claude Code gets `CLAUDE.md`
-(which imports it) and `.claude/settings.json` on top. What differs per agent:
+(which imports it) and `.claude/settings.json` on top.
 
-| | Claude Code | Other agents (Codex, Gemini CLI, Cursor, …) |
-| --- | --- | --- |
-| Instructions | `CLAUDE.md` → `AGENTS.md` | `AGENTS.md` (Gemini CLI: set it as its context file, or add a `GEMINI.md` that points to it) |
-| Skill | `coachctl skill install` finds `~/.claude/skills` | finds `~/.agents/skills`, `~/.gemini/skills`, `~/.cursor/skills`; `--agent`/`--dir` for others |
-| Guard on CLI-owned files | denied in `.claude/settings.json` | the rule in `AGENTS.md`; nothing enforces it |
-| Phone access | Remote Control (step 5) | the agent's own remote or cloud option, if any |
-| Routines | `claude -p`, tool grants per routine | `ROUTINE_AGENT=command` with the agent's headless command |
+Agents change how they load instructions and skills, and their headless flags, from release to
+release, so this guide does not pin them. For any agent other than Claude Code, look up **your
+agent's current documentation** (browse it if you can) for four things, and tell the user what you
+found:
+
+1. **Instruction file.** Does it read `AGENTS.md`? If it reads another file name, point that
+   setting at `AGENTS.md` or add a one-line file that refers to it.
+2. **Skills.** Where does it read personal skills (`SKILL.md` folders), if at all? Step 3 covers
+   the install.
+3. **Guard.** Can it deny edits to paths? If so, deny edits to `coaching/**/*.jsonl` and
+   `coaching/journal/**`; otherwise the rule in `AGENTS.md` is the only guard.
+4. **Headless mode**, for routines: how it runs one prompt without prompts for approval, with
+   network access, printing its output (step 6).
+
+Phone access through Remote Control (step 5) is a Claude Code feature; another agent may have its
+own remote or cloud option.
 
 **Rules for this setup.**
 
@@ -77,8 +86,8 @@ Ask these together, offer the defaults, and continue with them if the user has n
    `AGENTS.md` and `CLAUDE.md`, `.claude/settings.json` (Claude Code's command permissions and the
    guard on CLI-owned files), the capture skill in `.agents/skills/` (mirrored to `.claude/skills/`),
    the routine runner and a recipe catalog. Existing files are kept. A user who never runs Claude
-   Code may delete `CLAUDE.md` and `.claude/`; for Gemini CLI, point its context file at
-   `AGENTS.md`.
+   Code may delete `CLAUDE.md` and `.claude/`. Wire `AGENTS.md` into the agent as its
+   documentation says (see "Which agent" above).
 2. Create `~/.config/coachctl/env` with mode 0600 and these lines; the user fills in the values in
    their editor, you never see them:
 
@@ -93,11 +102,11 @@ Ask these together, offer the defaults, and continue with them if the user has n
    ```
 
    Leave out the integrations the user does not want.
-3. `coachctl skill install` puts the coachctl skill into the skill directory of every agent it
-   finds in the home directory (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/skills`,
-   `~/.cursor/skills`); `--agent` picks them explicitly, `--dir` installs anywhere else. An agent
-   without skill support reads the installed `SKILL.md` as a file; mention it in `AGENTS.md`. Rerun
-   it after every coachctl upgrade.
+3. `coachctl skill install` puts the coachctl skill into the skill directories it knows for the
+   agents it finds in the home directory (`coachctl skill install --help` lists them). If your
+   agent's documentation names a different location, install there with `--dir`. An agent without
+   skill support reads the installed `SKILL.md` as a file; mention it in `AGENTS.md`. Rerun it
+   after every coachctl upgrade.
 4. Coming from coaching-mcp? Take a snapshot there (`coaching-mcp-snapshot <dir> --db <skill.db>`,
    or the export on the account page), then `coachctl import <dir>`. It moves the documents, the
    journal, open items and metrics with their ids. Review `coaching/metrics/series.toml` after.
@@ -147,9 +156,10 @@ The host files are embedded in coachctl. Print one with
 Skip unless the user chose them. Read the workspace's `scripts/README.md` first.
 
 1. Pick the agent in `scripts/routines/config.env`: `ROUTINE_AGENT=claude` (default), or
-   `ROUTINE_AGENT=command` with `ROUTINE_COMMAND` set to your agent's headless command. Check its
-   current headless and sandbox flags in its documentation (the examples there may be dated): it
-   must run without prompts, reach the network for `coachctl`, and print its output.
+   `ROUTINE_AGENT=command` with `ROUTINE_COMMAND` set to your agent's headless command, built from
+   its current documentation: it must run without approval prompts, reach the network for
+   `coachctl`, and print its output. Show the user the command and its permissions before saving
+   it, since it runs unattended.
 2. Write each routine as a prompt file `scripts/routines/<name>.md`, together with the user: goal,
    cadence, when to stay silent. With Claude Code, grant its tools in
    `scripts/routines/<name>.tools`: routines call `coachctl` through `Bash`, and a headless run

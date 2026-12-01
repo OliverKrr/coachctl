@@ -60,15 +60,17 @@ coachctl only needs an agent that runs shell commands and reads files. The works
 `AGENTS.md` as the operating manual every agent reads, plus Claude Code's own layer: `CLAUDE.md`
 (which imports `AGENTS.md`) and `.claude/settings.json`.
 
-- **Skill.** `coachctl skill install` writes the skill for every agent it finds in your home
-  directory: `~/.claude/skills` (Claude Code), `~/.agents/skills` (the shared location read by
-  Codex, GitHub Copilot, OpenCode and others), `~/.gemini/skills` (Gemini CLI) and
-  `~/.cursor/skills` (Cursor). `--agent claude,agents` picks them, `--dir` writes anywhere else.
+- **Skill.** `coachctl skill install` writes the skill into the skill directories it knows for the
+  agents it finds in your home directory (`--help` lists them; `~/.agents/skills` is the shared
+  location several agents read). Agents move these conventions now and then: if yours documents
+  another location, use `--dir`.
 - **Guard on the CLI-owned files.** Claude Code enforces it through `.claude/settings.json`; for
   other agents the rule in `AGENTS.md` is the guard.
 - **Routines.** `scripts/run_routine.sh` runs `claude -p` by default; set `ROUTINE_AGENT=command`
-  and `ROUTINE_COMMAND` in `scripts/routines/config.env` for another agent's headless mode.
-- **Gemini CLI** reads `GEMINI.md` by default: point its context file setting at `AGENTS.md`.
+  and `ROUTINE_COMMAND` in `scripts/routines/config.env` for another agent's headless mode, built
+  from that agent's current documentation.
+- **Instruction file.** An agent that reads another file name than `AGENTS.md` gets pointed at it
+  as its documentation describes; `coachctl setup` has the agent look this up.
 
 Keys live in `~/.config/coachctl/env` (mode 0600), outside the workspace:
 

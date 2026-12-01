@@ -17,7 +17,7 @@ prompt is `routines/<name>.md`. Each run appends to `data/routines.log`.
   with this repo added through `--add-dir`. `ROUTINE_AGENT=command` runs `ROUTINE_COMMAND` with
   `bash -c` for any other agent CLI (Codex, Gemini CLI, …): it gets the prompt in
   `$ROUTINE_PROMPT_FILE` and the workspace in `$ROUTINE_REPO`, and must print the agent's output.
-  config.env shows examples; headless flags change between releases, so check them first.
+  Headless flags change between releases: build the command from the agent's current docs.
 
 - **Tool grants (Claude Code).** A headless `claude -p` silently denies every tool not granted.
   `routines/<name>.tools` lists them, space separated (`Bash Read Write Edit Grep Glob`,

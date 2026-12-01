@@ -177,8 +177,10 @@ Without --agent it installs for every agent found in your home directory:
   agents   ~/.agents/skills/coachctl   (shared location: Codex, GitHub Copilot, OpenCode, ...)
   gemini   ~/.gemini/skills/coachctl   (Gemini CLI)
   cursor   ~/.cursor/skills/coachctl   (Cursor)
-With none found it uses ~/.agents/skills. An agent without skill support can
-read the installed SKILL.md like any file; --dir installs anywhere else.`,
+With none found it uses ~/.agents/skills. These are the conventions known when
+this version was built; if your agent's current documentation names another
+location, use --dir. An agent without skill support can read the installed
+SKILL.md like any file.`,
 		Example: "  coachctl skill install\n  coachctl skill install --agent claude,agents\n  coachctl skill install --dir ./skills/coachctl",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
