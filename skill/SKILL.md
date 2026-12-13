@@ -55,11 +55,16 @@ record write in a session.
 | A number measured again and again                | `metric record <series> <value> [--at D]`, `metric get <series>`, `metric list` |
 | Athlete thresholds, zones, today's date          | `icu profile`                                               |
 | What was trained                                 | `icu activities [--days N \| --since D] [--sport Run]` (`--type` matches one type exactly), `icu activity <id>` (intervals with offsets, GAP, running dynamics) |
-| Readiness inputs (HRV, resting HR, sleep)        | `icu wellness`, `icu fitness`                               |
+| Readiness inputs (HRV, resting HR, sleep)        | `icu wellness`, `icu fitness`, `icu sft <id>` (a fatigue test's verdict) |
+| The athlete reports soreness, fatigue, mood      | `icu wellness set --soreness N ... --dry-run` (1 = good … 4 = bad) |
+| How a session felt; a note on it                 | `icu activity set <id> --rpe N --feel N`, `icu activity comment <id>` |
 | Load projection, taper                           | `icu fitness --since D --until D --json` (unrounded CTL/ATL, the day's load) |
 | New thresholds after a test                      | `icu settings set --type Run [--threshold-pace m:ss] [--lthr N] [--ftp N] --dry-run` |
 | What is planned                                  | `icu events --since D --days N`, `icu week [--date D]`      |
 | Weekly volume trend                              | `icu summary --days 84 [--type Run]` (a category: Run counts VirtualRun) |
+| Monthly or yearly totals, wellness averages      | `icu totals --since D --group-by month [--wellness hrv]`    |
+| Best efforts, CP / critical speed                | `icu curves --type Run [--kind pace\|power\|hr] [--curves 42d,1y]` |
+| Reusable workouts                                | `icu library [--folder F]`, `icu library show <id>`, `icu library save` |
 | Per-second data for a script                     | `icu streams <id> > data/<file>.csv`                        |
 | An endpoint without a command                    | `icu get <path> [--query k=v]` (read-only)                  |
 | Strength log and progression                     | `hevy workouts [--since D]`, `hevy history "<exact title>"` |
@@ -87,8 +92,9 @@ writing a workout description. Hevy's routine format is in
 
 ## External writes
 
-`icu workout push|edit|delete`, `icu settings set`, `hevy routine create|update`, `hevy workout create`
-and `notify` reach outside the record.
+`icu workout push|edit|delete|done`, `icu wellness set`, `icu activity set|comment`, `icu library save`,
+`icu settings set`, `hevy routine create|update`, `hevy workout create` and `notify` reach outside the
+record.
 
 1. Run the command with `--dry-run` first and read what it would send.
 2. In an interactive session, ask the athlete before the real call unless the record's tier table

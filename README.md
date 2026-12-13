@@ -112,8 +112,8 @@ same rule for every other agent.
 | Journal | `journal add` (stdin), `list [--since] [--grep] [--headlines]`, `show <id>`, `correct <id>`, `archive <id>` |
 | Items   | `item add --kind commitment\|flag`, `list [--overdue]`, `resolve <id> [--note] [--dismiss]` |
 | Metrics | `metric define`, `record <series> <value>`, `get <series> [--as-of] [--all]`, `list`, `stale`, `delete <id>` |
-| ICU     | `icu profile\|activity\|streams\|wellness\|fitness\|events\|week\|summary`, `icu activities [--type\|--sport]`, `icu get <path>` |
-| ICU (w) | `icu workout push\|edit\|delete`, `icu settings set` (`--dry-run`)                       |
+| ICU     | `icu profile\|activity\|streams\|wellness\|fitness\|events\|week\|summary\|totals\|curves\|sft`, `icu activities [--type\|--sport]`, `icu library [show]`, `icu get <path>` |
+| ICU (w) | `icu workout push\|edit\|delete\|done`, `icu wellness set`, `icu activity set\|comment`, `icu library save`, `icu settings set` (`--dry-run`) |
 | Hevy    | `hevy workouts\|workout\|history\|routines\|folders`, `hevy templates search`, `hevy routine show` |
 | Hevy (w) | `hevy routine create\|update`, `hevy workout create` (`--dry-run`)                     |
 | Notify  | `notify` (stdin, Telegram, `--dry-run`)                                                  |
@@ -138,8 +138,10 @@ notes are in [docs/design.md](docs/design.md), the release process in [RELEASING
 ## Credits
 
 The Intervals.icu guide in `skill/references/intervals.md` is written from the official API
-documentation and the Intervals.icu forum. [IcuSync](https://forum.intervals.icu/t/icusync-claude-ai-mcp-connector-for-intervals-icu-no-technical-setup-required/126632)
-is the no-setup option for claude.ai users who want an Intervals.icu connector instead.
+documentation and the Intervals.icu forum. For claude.ai users who want a connector instead,
+Intervals.icu's own [MCP connector](https://www.intervals.icu/connector/) (Supporter plan) and
+[IcuSync](https://forum.intervals.icu/t/icusync-claude-ai-mcp-connector-for-intervals-icu-no-technical-setup-required/126632)
+need no setup.
 
 ## License
 

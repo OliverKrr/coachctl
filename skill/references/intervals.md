@@ -1,6 +1,6 @@
 # Intervals.icu with coachctl
 
-Sources reviewed up to 2026-10-17. Contents: [Which command answers what](#which-command-answers-what) ·
+Sources reviewed up to 2026-12-13. Contents: [Which command answers what](#which-command-answers-what) ·
 [Activity types](#activity-types) · [Units and fields](#units-and-fields) ·
 [Dates and timezones](#dates-and-timezones) · [Fitness, fatigue, form](#fitness-fatigue-form) ·
 [Wellness](#wellness) · [Thresholds and sport settings](#thresholds-and-sport-settings) ·
@@ -18,26 +18,41 @@ Sources reviewed up to 2026-10-17. Contents: [Which command answers what](#which
 | Reps in detail: offsets, GAP, running dynamics per rep | `icu activity <id>` (text), `--json` for every field   |
 | Pacing, drift, W' balance, anything per second       | `icu streams <id> > data/<id>.csv`, then a script         |
 | Morning readiness: HRV, resting HR, sleep, soreness  | `icu wellness --days 14`                                  |
+| Record how the athlete feels today (soreness, fatigue) | `icu wellness set --soreness 3 ... --dry-run`           |
+| A fatigue-test verdict (GREEN … RED) for one session | `icu sft <id>`                                            |
+| How a session felt: RPE, feel; a note on it          | `icu activity set <id> --rpe N --feel N`, `icu activity comment <id>` |
 | Fitness trend, freshness before a race               | `icu fitness --days 42`                                   |
 | Taper or load projection from exact numbers          | `icu fitness --since D --until D --json`                  |
 | Update thresholds after a test                       | `icu settings set --type Run ... --dry-run`               |
 | What is planned, races ahead                         | `icu events --since D --days N [--category RACE_A,...]`   |
 | Planned against done for one week                    | `icu week [--date D]`                                     |
 | Weekly volume over months                            | `icu summary --days 112 [--type Run] [--csv]`             |
-| Power, pace or HR curves, gear, weather, anything else | `icu get <path>` (paths below), read-only               |
+| Totals and averages per month or year, wellness averages | `icu totals --since D --group-by month [--wellness hrv,restingHR]` |
+| Best efforts, critical power or speed                | `icu curves --type Run [--kind pace\|power\|hr] [--curves 42d,1y] [--at ...]` |
+| A planned session done without a recording           | `icu workout done <event-id> --dry-run`                   |
+| Reusable workouts                                    | `icu library [--folder F]`, `library show <id>`, `library save` |
+| Gear, weather, anything else                         | `icu get <path>` (paths below), read-only                 |
+
+`icu curves` reads the curves at fixed durations (power, HR) or distances (pace) and prints the
+fitted models: `powerModels` (`criticalPower`, `wPrime`, `pMax`, `ftp`) and `paceModels`
+(`criticalSpeed`, `dPrime`). Curve codes: `42d`, `1y`, `s0` current season, `s1` the season
+before, `all`, or `r.2026-01-01.2026-06-30`; `--gap` gives grade-adjusted pace bests. `--type`
+stands for the whole sport, so `Run` includes treadmill and trail runs. Append `-kj0` or `-kj1`
+to a power-curve code (`90d-kj0`) for the durability curve: power produced only after the
+athlete's first or second work threshold, which the sport settings hold in kJ as
+`after_kj0`/`after_kj1`. Each point carries, in `--json`, the `activity_id` that set it. Open that
+activity before quoting a best: a GPS or power spike makes a false one. The full curves (every
+second or distance) are `icu get /athlete/{athlete}/power-curves.json --query type=Ride --query curves=42d`
+(`pace-curves.json`, `hr-curves.json` likewise).
+
+`icu sft <id>` is Intervals.icu's verdict on a submaximal fatigue test, a fixed-intensity test the
+athlete repeats: `status` GREEN (fresh), WITHIN_NOISE, AMBER, RED (fatigued) or
+INSUFFICIENT_DATA, with `reasons` and the changes it saw against earlier tests (efficiency, HR
+response, rise and recovery, as `today`/`mean` with a z-score) next to resting HR, HRV and sleep.
+Quote the verdict as Intervals.icu's; an activity without a test returns INSUFFICIENT_DATA.
 
 Useful `icu get` paths (`{athlete}` expands to the configured id):
 
-- `/athlete/{athlete}/power-curves.json --query type=Ride --query curves=42d` (curve codes: `42d`,
-  `1y`, `s0` current season, `s1` the season before, `all`, or `r.2026-01-01.2026-06-30`);
-  `pace-curves.json`, `hr-curves.json` likewise (`--query gap=true` on pace curves for
-  grade-adjusted bests). `type` stands for the whole sport, so `type=Run` includes treadmill and
-  trail runs. Append `-kj0` or `-kj1` to a power-curve code (`90d-kj0`) for the durability curve:
-  power produced only after the athlete's first or second work threshold, which the sport
-  settings hold in kJ as `after_kj0`/`after_kj1`. Each curve carries the model fitted to it
-  (`powerModels[]`: `criticalPower`, `wPrime`, `pMax`, `ftp`; `paceModels[]`: `criticalSpeed`,
-  `dPrime`) and, per point, the `activity_id` that set it. Open that activity before quoting a
-  best: a GPS or power spike makes a false one.
 - `/athlete/{athlete}/activity-pace-curves.json --query oldest=D --query newest=D --query distances=5000,10000`:
   best efforts over distances within a period.
 - `/athlete/{athlete}/gear.json`: gear names; activities carry only `gear.id`.
@@ -58,7 +73,8 @@ Useful `icu get` paths (`{athlete}` expands to the configured id):
   a basis whose threshold the sport settings lack matches nothing. `minReps`/`maxReps` bound how
   many intervals of a session must match, and `limit` caps the list (default 30).
 - `/athlete/{athlete}/activities-around --query activity_id=<id>`: the sessions before and after one.
-- `/activity/<id>/messages`: the activity's comment thread; skip entries marked `deleted`.
+- `/activity/<id>/messages`: the activity's comment thread (`icu activity comment` posts to it);
+  skip entries marked `deleted`.
 - `/activity/<id>/weather-summary`, `/activity/<id>/gap-histogram`.
 - `/athlete/{athlete}/training-plan`: the assigned plan (null when none).
 - `/athlete/{athlete}/connections`: which platforms feed the account.
@@ -182,6 +198,9 @@ anything; coachctl's text output already does for distance, time and pace.
 - A missing night is usually sync delay: the watch syncs to its platform, which syncs on to
   Intervals.icu. Treat absence as "unknown", never as a low value.
 - Custom wellness fields appear only when the athlete defined them in their settings.
+- `icu wellness set` writes only the subjective fields (the five scores above, `sleepQuality`,
+  `injury`, `comments`) and only the ones given, for today or `--date`. Record what the athlete
+  said, in their scale; never turn a device value into a score.
 
 ## Thresholds and sport settings
 

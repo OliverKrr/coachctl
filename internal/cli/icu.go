@@ -98,7 +98,8 @@ references/intervals.md.`,
 	cmd.AddCommand(
 		a.icuProfileCmd(), a.icuActivitiesCmd(), a.icuActivityCmd(), a.icuStreamsCmd(),
 		a.icuWellnessCmd(), a.icuFitnessCmd(), a.icuEventsCmd(), a.icuWeekCmd(),
-		a.icuSummaryCmd(), a.icuWorkoutCmd(), a.icuSettingsCmd(), a.icuGetCmd(),
+		a.icuSummaryCmd(), a.icuTotalsCmd(), a.icuCurvesCmd(), a.icuSFTCmd(),
+		a.icuWorkoutCmd(), a.icuLibraryCmd(), a.icuSettingsCmd(), a.icuGetCmd(),
 	)
 	return cmd
 }
@@ -520,6 +521,7 @@ func (a *App) icuActivityCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&noIntervals, "no-intervals", false, "skip the interval breakdown")
+	cmd.AddCommand(a.icuActivitySetCmd(), a.icuActivityCommentCmd())
 	return cmd
 }
 
@@ -929,6 +931,7 @@ func (a *App) icuWellnessCmd() *cobra.Command {
 	r.flags(cmd, 7)
 	cmd.Flags().StringSliceVar(&fields, "fields", nil, "fields to show (API names)")
 	cmd.Flags().BoolVar(&asCSV, "csv", false, "RFC 4180 CSV with a header row")
+	cmd.AddCommand(a.icuWellnessSetCmd())
 	return cmd
 }
 
@@ -1317,13 +1320,13 @@ func summaryForType(rows []icu.Object, sport string) []icu.Object {
 func (a *App) icuWorkoutCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "workout",
-		Short: "Write planned workouts to the calendar (push, edit, delete)",
+		Short: "Write planned workouts to the calendar (push, edit, delete, done)",
 		Long: `Writes to the athlete's calendar. Every subcommand supports --dry-run, which
 prints the request and sends nothing. The description uses Intervals.icu's
 workout text format (see the coachctl skill, references/intervals.md);
 Intervals parses it into structured steps that sync to the watch.`,
 	}
-	cmd.AddCommand(a.icuWorkoutPushCmd(), a.icuWorkoutEditCmd(), a.icuWorkoutDeleteCmd())
+	cmd.AddCommand(a.icuWorkoutPushCmd(), a.icuWorkoutEditCmd(), a.icuWorkoutDeleteCmd(), a.icuWorkoutDoneCmd())
 	return cmd
 }
 
