@@ -14,12 +14,12 @@ jobs:
       # Build with the newest patched toolchain, not go.mod's minimum: the binary embeds the
       # standard library, so building with go.mod's 1.25.0 shipped every stdlib CVE fixed since.
       # CI (ci.yml) keeps testing against the minimum.
-      - uses: actions/setup-go@v7.0.0
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version: stable
           check-latest: true
       - run: go test ./...
-      - uses: goreleaser/goreleaser-action@v7.2.3
+      - uses: goreleaser/goreleaser-action@v7.3.0
         with:
           version: v2.18.3
           args: release --clean
