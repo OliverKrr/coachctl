@@ -1,5 +1,8 @@
 # coachctl
 
+[![ci](https://github.com/OliverKrr/coachctl/actions/workflows/ci.yml/badge.svg)](https://github.com/OliverKrr/coachctl/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/OliverKrr/coachctl?sort=semver)](https://github.com/OliverKrr/coachctl/releases)
+
 A single-user coaching CLI for coding agents with a shell: [Claude Code](https://code.claude.com),
 Codex, Gemini CLI, Cursor or any other. Your coaching record lives as
 plain files in a git workspace; `coachctl` validates every write to it and talks to
@@ -145,4 +148,4 @@ need no setup.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
