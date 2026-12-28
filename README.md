@@ -66,6 +66,10 @@ range from floor to ceiling, and why, next to fitness, fatigue and form. The age
 [setup guide for AI assistants](https://github.com/OliverKrr/garmin-connectiq/blob/main/apps/coach-glance/COACH_SETUP.md)
 has the format and the rules to save; ask your agent to read it and apply it to your workspace.
 
+The way back is a spoken message: the [Voice Notes](https://github.com/OliverKrr/garmin-connectiq/tree/main/apps/voice-notes)
+watch app and its self-hosted [server](https://github.com/OliverKrr/voice-notes#talk-to-an-ai-coach) put what
+you say, transcribed, into a folder your agent reads.
+
 ### Agents
 
 coachctl only needs an agent that runs shell commands and reads files. The workspace template ships
