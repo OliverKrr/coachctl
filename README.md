@@ -155,6 +155,14 @@ Intervals.icu's own [MCP connector](https://www.intervals.icu/connector/) (Suppo
 [IcuSync](https://forum.intervals.icu/t/icusync-claude-ai-mcp-connector-for-intervals-icu-no-technical-setup-required/126632)
 need no setup.
 
+## Related projects
+
+- [**coaching-mcp**](https://github.com/OliverKrr/coaching-mcp): the multi-user coaching server for chat apps such as Claude or ChatGPT
+- [**Coach Glance**](https://github.com/OliverKrr/garmin-connectiq/tree/main/apps/coach-glance): shows the coach's daily note on a Garmin watch
+- [**voice-notes**](https://github.com/OliverKrr/voice-notes): speak a note into the watch; it arrives transcribed, also in an agent's inbox folder
+- [**hevy2garmin**](https://github.com/OliverKrr/hevy2garmin): puts Hevy gym workouts on Garmin Connect with exercises, sets and weights
+- [**agent-homelab**](https://github.com/OliverKrr/agent-homelab): runs Claude Code agents unattended on a home server or Raspberry Pi
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
