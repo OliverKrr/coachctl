@@ -162,7 +162,7 @@ need no setup.
 ## Related projects
 
 - [**coaching-mcp**](https://github.com/OliverKrr/coaching-mcp): the multi-user coaching server for chat apps such as Claude or ChatGPT
-- [**Coach Glance**](https://github.com/OliverKrr/garmin-connectiq/tree/main/apps/coach-glance): shows the coach's daily note on a Garmin watch
+- [**Coach Glance**](https://github.com/OliverKrr/garmin-connectiq/tree/main/apps/coach-glance) ([Connect IQ Store](https://apps.garmin.com/apps/89c26703-facc-46fc-81ab-c012d02f5a10)): shows the coach's daily note on a Garmin watch
 - [**garmin-connectiq**](https://github.com/OliverKrr/garmin-connectiq): all the Garmin watch apps, also Run Cockpit (a full-screen running page) and Sauna Cockpit (a sauna timer with heart rate)
 - [**voice-notes**](https://github.com/OliverKrr/voice-notes): speak a note into the watch; it arrives transcribed, also in an agent's inbox folder
 - [**hevy2garmin**](https://github.com/OliverKrr/hevy2garmin): puts Hevy gym workouts on Garmin Connect with exercises, sets and weights
