@@ -57,6 +57,15 @@ creating the workspace (`coachctl init`), the keys file, the skill (`coachctl sk
 verification (`coachctl doctor --online`) and, on a machine that stays on, scheduled routines and
 (with Claude Code) Remote Control.
 
+### On the watch (optional)
+
+[Coach Glance](https://github.com/OliverKrr/garmin-connectiq/tree/main/apps/coach-glance), a
+Garmin watch app, shows one note per day from your Intervals.icu calendar: a status, the session's
+range from floor to ceiling, and why, next to fitness, fatigue and form. The agent writes it with
+`coachctl icu workout push --category NOTE`, for example at the end of a morning routine. Its
+[setup guide for AI assistants](https://github.com/OliverKrr/garmin-connectiq/blob/main/apps/coach-glance/COACH_SETUP.md)
+has the format and the rules to save; ask your agent to read it and apply it to your workspace.
+
 ### Agents
 
 coachctl only needs an agent that runs shell commands and reads files. The workspace template ships

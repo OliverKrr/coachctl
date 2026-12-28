@@ -174,7 +174,17 @@ Skip unless the user chose them. Read the workspace's `scripts/README.md` first.
    `scripts/routines/config.env`. With a git remote, also
    install `autosave.sh` (outside the repo) and its cron line. Show the crontab and ask first.
 
-## 7. Hand over
+## 7. The note on the watch (optional)
+
+Only with Intervals.icu, and only if the user has a Garmin watch: offer
+[Coach Glance](https://github.com/OliverKrr/garmin-connectiq/tree/main/apps/coach-glance), an app that shows
+one coach note per day on the watch, next to fitness, fatigue and form. If they want it, read its
+setup guide at <https://raw.githubusercontent.com/OliverKrr/garmin-connectiq/main/apps/coach-glance/COACH_SETUP.md>,
+walk them through the watch part, save its rules in the workspace's `AGENTS.md`, and add the note to
+the morning routine from step 6. Done when a note pushed with `coachctl icu workout push --category
+NOTE` shows on the watch.
+
+## 8. Hand over
 
 Tell the user briefly: where the workspace is, how to start a session (`cd <workspace>` and start
 their agent there, e.g. `claude` or `codex`; or the device in the Claude app), what runs on a schedule, which manual steps are open, and that
