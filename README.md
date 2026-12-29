@@ -171,6 +171,11 @@ need no setup.
 **Need a hand?** Give your AI assistant the link to this repository and ask it to help you install it and start your coaching record:
 https://github.com/OliverKrr/coachctl
 
+## Support
+
+coachctl is free. If it is useful to you, you can
+[leave a tip on Ko-fi](https://ko-fi.com/oliverkrr). It is optional and unlocks nothing.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
