@@ -87,10 +87,11 @@ cron. `scripts/routines/config.env` picks the agent (`claude -p` by default). Re
 
 - API keys live in `~/.config/coachctl/env` (0600), outside this repo. Keys stay out of commits,
   transcripts, charts and replies.
-- Stop and ask the user before an external write (`coachctl icu workout …`, `coachctl icu settings
-  set`, `coachctl hevy routine create`), before changing a document whose tier says to ask first,
-  and before anything that needs a credential you do not have. If the user is not there, leave the
-  work in `TODO.md`.
+- Stop and ask the user before an external write (`coachctl icu workout push|edit|delete|done`,
+  `icu wellness set`, `icu activity set|comment`, `icu library save`, `icu settings set`,
+  `hevy routine create|update`, `hevy workout create`), before changing a document whose tier says
+  to ask first, and before anything that needs a credential you do not have. If the user is not
+  there, leave the work in `TODO.md`.
 
 ## Finishing a session
 

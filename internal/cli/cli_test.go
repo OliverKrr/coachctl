@@ -725,6 +725,13 @@ func TestInitSkillAndImportStarter(t *testing.T) {
 	if claude, _ := os.ReadFile(filepath.Join(ws, "CLAUDE.md")); !strings.Contains(string(claude), "@AGENTS.md") {
 		t.Error("the workspace CLAUDE.md must import AGENTS.md")
 	}
+	// The allow rules for the reads also match these writes, so the written rule is their only guard.
+	agents, _ := os.ReadFile(filepath.Join(ws, "AGENTS.md"))
+	for _, write := range []string{"`icu wellness set`", "`icu activity set|comment`"} {
+		if !strings.Contains(string(agents), write) {
+			t.Errorf("the workspace AGENTS.md must name %s as an external write to ask about", write)
+		}
+	}
 	if info, _ := os.Stat(filepath.Join(ws, "scripts/run_routine.sh")); info == nil || info.Mode()&0o111 == 0 {
 		t.Error("run_routine.sh must be executable")
 	}

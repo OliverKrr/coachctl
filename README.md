@@ -117,8 +117,9 @@ coaching/
 ```
 
 The workspace template's `.claude/settings.json` denies Claude Code direct edits to the CLI-owned
-files, allows the record and read commands, and asks before external writes. `AGENTS.md` states the
-same rule for every other agent.
+files, allows the record and read commands, and asks before calendar, settings and Hevy
+writes. `AGENTS.md` states the rules for every agent, including the external writes that run without
+a prompt.
 
 ## Commands
 

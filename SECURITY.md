@@ -23,4 +23,5 @@ upstream), and an agent that was told to ignore the workspace's rules.
 - The keys file (see "Set up" in the README) has mode 0600 and lives outside the workspace and its
   git history.
 - Writes to external services show what they would do with `--dry-run`; the workspace template
-  makes Claude Code ask before any of them.
+  makes Claude Code ask before calendar, settings and Hevy writes. `icu wellness set` and
+  `icu activity set|comment` run without a prompt; the rule in its `AGENTS.md` is their only guard.
