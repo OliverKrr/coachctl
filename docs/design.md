@@ -98,10 +98,10 @@ start is paid by every session and routine. `--scope` narrows it for routines.
 ## Command conventions
 
 Concise text by default, `--json` for scripts; errors on stderr that say how to fix the call; exit
-codes 0 ok, 1 failure, 2 usage, 3 upstream API error; no interactive prompts (text input comes on
-stdin, a terminal on stdin is refused); `--dry-run` on every external write; `--help` with
-examples. Tabular data also comes as `--csv`, so analysis input reaches a file without being
-retyped.
+codes 0 ok, 1 failure, 2 wrong call (including a service's 400, 404 or 422), 3 the external service
+failed; no interactive prompts (text input comes on stdin, a terminal on stdin is refused);
+`--dry-run` on every external write; `--help` with examples. Tabular data also comes as `--csv`, so
+analysis input reaches a file without being retyped.
 
 ## Permissions
 

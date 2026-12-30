@@ -1,6 +1,7 @@
 // Package cli wires coachctl's commands. Conventions every command follows:
 // concise text by default and --json for scripts; errors on stderr that say
-// how to fix the call; exit codes 0 ok, 1 failure, 2 usage, 3 upstream API;
+// how to fix the call; exit codes 0 ok, 1 failure, 2 wrong call (including a
+// service's 400, 404 or 422), 3 the external service failed;
 // no interactive prompts; --dry-run on every external write.
 package cli
 

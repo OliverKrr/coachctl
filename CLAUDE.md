@@ -26,7 +26,8 @@ just release X.Y.Z   # tag and push; CI publishes (RELEASING.md)
 - `internal/store/` reads and writes the record: `journal.go`, `items.go`, `metrics.go`, with
   atomic writes and a file lock in `fs.go`.
 - `internal/icu`, `internal/hevy`, `internal/notify` are the API clients; `internal/apierr` is
-  their error type (exit code 3). `internal/importer` reads a coaching-mcp snapshot.
+  their error type (exit code 2 for HTTP 400, 404 and 422, else 3; `exitCode` in
+  `internal/cli/root.go`). `internal/importer` reads a coaching-mcp snapshot.
 - `assets.go` embeds `skill/` and `workspace-template/`, so the binary always ships the matching
   skill, setup guide and template.
 - `docs/design.md` explains why the record, permissions and command conventions are shaped as they
