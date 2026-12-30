@@ -337,9 +337,10 @@ and ignored by the parser.
   update them. The fix is connecting the watch platform directly. Judge by the activity's `source`,
   not by `strava_id`.
 - **Description versus comments.** An update to a completed activity's `description` overwrites it.
-  Feedback for the athlete belongs in a comment (`POST /activity/{id}/messages` with `content`),
-  which the athlete and their connected coaches see: an outward-facing write to confirm first.
-  coachctl writes neither; `icu get /activity/<id>/messages` reads the thread.
+  Feedback for the athlete belongs in a comment (`icu activity comment <id>`), which the athlete
+  and their connected coaches see and which coachctl cannot edit or remove: an outward-facing write
+  to confirm first, after `--dry-run`. `icu activity set <id> --description-stdin` replaces the
+  whole description, so read the old one first. `icu get /activity/<id>/messages` reads the thread.
 - **Garmin data access.** Garmin filters undocumented FIT fields out of the files it sends over
   its API: community Connect IQ fields such as VO2max, Performance Condition or Training Effect
   arrive as 0 or null (reports since March 2026, widespread by October). A 0 there means missing,
