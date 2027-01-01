@@ -9,6 +9,8 @@ plain files in a git workspace; `coachctl` validates every write to it and talks
 [Intervals.icu](https://intervals.icu), [Hevy](https://www.hevyapp.com) and Telegram with your own
 keys. A skill that ships inside the binary teaches the agent how to coach with it.
 
+![Your training goes through coachctl to your coding agent, which keeps your record as plain files](docs/flow.svg)
+
 ```
 $ coachctl session start
 Today: Sat 2026-10-17, 09:30 (Europe/Berlin)
