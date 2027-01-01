@@ -61,6 +61,13 @@ creating the workspace (`coachctl init`), the keys file, the skill (`coachctl sk
 verification (`coachctl doctor --online`) and, on a machine that stays on, scheduled routines and
 (with Claude Code) Remote Control.
 
+### Coming from coaching-mcp
+
+The setup guide has your agent ask about an earlier record and offer to import it. By hand: download
+the zip on the server's account page, unzip it, and run `coachctl import <dir>` while the new record
+is still empty. Documents, journal, open items and metrics keep their ids. Stored routines are not
+imported; the export lists them in `routines.md`, so your agent can rebuild them.
+
 ### On the watch (optional)
 
 [Coach Glance](https://github.com/OliverKrr/garmin-connectiq/tree/main/apps/coach-glance), a

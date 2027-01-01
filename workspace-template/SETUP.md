@@ -65,6 +65,10 @@ Report the result to the user in one short list before you go on.
 4. **Machine.** The OS, and whether it stays on (a server, a home box) or sleeps (a laptop).
    Routines need the agent to run unattended with a stored login or API key; Remote Control needs
    Claude Code logged in with a claude.ai account.
+5. **An earlier record.** Ask whether the user has been coached through coaching-mcp, the multi-user
+   server, unless they already said so; coaching tools from such a connector in your session are a
+   sign. If so, propose importing that record instead of starting empty, and have the user fetch the
+   export now: on the server's account page, "Download everything (zip)". Step 3 imports it.
 
 ## 2. Agree on the shape
 
@@ -107,10 +111,16 @@ Ask these together, offer the defaults, and continue with them if the user has n
    agent's documentation names a different location, install there with `--dir`. An agent without
    skill support reads the installed `SKILL.md` as a file; mention it in `AGENTS.md`. Rerun it
    after every coachctl upgrade.
-4. Coming from coaching-mcp? Take a snapshot there (`coaching-mcp-snapshot <dir> --db <skill.db>`,
-   or the export on the account page), then `coachctl import <dir>`. It moves the documents, the
-   journal, open items and metrics with their ids. Review `coaching/metrics/series.toml` after.
-   The snapshot is personal data: keep it outside the repo.
+4. Coming from coaching-mcp (step 1)? Import before anything else is recorded, because the journal,
+   open items and metrics must still be empty. Unzip the account page's export into a directory
+   outside the repo, since it is personal data (whoever runs the server can use
+   `coaching-mcp-snapshot <dir> --db <skill.db>` instead), then `coachctl import <dir>`. It moves the
+   documents, the journal, open items and metrics with their ids. Then:
+   - Review `coaching/metrics/series.toml`.
+   - Stored routines are not imported. Show the user the ones in the export's `routines.md` and offer
+     to rebuild them in step 6.
+   - The two records do not sync. Tell the user to coach only here from now on, and to switch off
+     the old scheduled routines and the connector in their chat app once this one works.
 5. With `uv`: `uv sync` installs the analysis toolchain from the template's `pyproject.toml`
    (pandas, matplotlib); confirm `uv run python -c "import pandas, matplotlib"`. On a small ARM
    board this takes minutes; say so first. `uv.lock` is committed with the rest.
