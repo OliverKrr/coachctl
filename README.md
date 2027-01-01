@@ -11,6 +11,8 @@ keys. A skill that ships inside the binary teaches the agent how to coach with i
 
 ![Your training goes through coachctl to your coding agent, which keeps your record as plain files](docs/flow.svg)
 
+The same with pictures, and what goes well with it: [oliverkrr.de/projects/coachctl](https://oliverkrr.de/projects/coachctl/)
+
 ```
 $ coachctl session start
 Today: Sat 2026-10-17, 09:30 (Europe/Berlin)
