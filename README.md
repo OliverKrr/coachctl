@@ -13,6 +13,8 @@ keys. A skill that ships inside the binary teaches the agent how to coach with i
 
 The same with pictures, and what goes well with it: [oliverkrr.de/projects/coachctl](https://oliverkrr.de/projects/coachctl/)
 
+The whole way, step by step: [One lap: from a spoken note to tomorrow's session](https://oliverkrr.de/posts/one-lap/)
+
 ```
 $ coachctl session start
 Today: Sat 2026-10-17, 09:30 (Europe/Berlin)
